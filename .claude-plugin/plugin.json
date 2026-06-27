@@ -1,0 +1,10 @@
+{
+  "name": "wiki-memory",
+  "description": "Scaffold a Karpathy-style institutional memory (governing CLAUDE.md + immutable raw/ + LLM-owned wiki/) into any project. The portable substrate for spec-driven development.",
+  "version": "0.1.0",
+  "author": { "name": "Tennyson McCalla", "email": "sanest_02terse@icloud.com" },
+  "homepage": "https://github.com/tennyson-mccalla/wiki-memory",
+  "repository": "https://github.com/tennyson-mccalla/wiki-memory",
+  "license": "MIT",
+  "keywords": ["skills", "memory", "institutional-memory", "llm-wiki", "spec-driven-development", "context-management"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "wiki-memory-marketplace",
+  "owner": { "name": "Tennyson McCalla", "email": "sanest_02terse@icloud.com" },
+  "metadata": { "description": "Portable institutional-memory scaffolding for AI-first engineering", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "wiki-memory",
+      "source": { "source": "url", "url": "https://github.com/tennyson-mccalla/wiki-memory.git" },
+      "description": "Scaffold a governing CLAUDE.md + immutable raw/ + LLM-owned wiki/ into any project.",
+      "version": "0.1.0",
+      "strict": true
+    }
+  ]
+}
