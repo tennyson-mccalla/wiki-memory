@@ -1,0 +1,145 @@
+# {{project_name}} — project + institutional memory
+
+## Memory Boundary
+
+Two memory layers serve different purposes in this system:
+
+**Auto-memory** (user-level facts, always-loaded) — a pointer layer into the wiki index.
+Automatically included in every session. Holds persistent facts about the user and cross-project
+preferences. Not a substitute for the wiki; it is a navigation aid into it.
+
+**Wiki** (project knowledge, grep-on-demand) — this project's institutional memory. The RAG
+alternative: reasoning + ripgrep + on-demand context loading. The LLM **greps** the wiki when
+a specific question arises; it does not bulk-load every page. The wiki grows richer with every
+session.
+
+The operating model: Auto-memory tells the LLM who it is working with; the wiki tells the LLM
+what this project knows.
+
+---
+
+## What {{project_name}} is (one-paragraph orientation)
+
+{{project_orientation}}
+
+---
+
+## Institutional Memory — the schema
+
+### Directory structure
+
+```
+{{project_name}}/
+├── CLAUDE.md          # This file. The schema. Governs all LLM behavior here.
+├── raw/               # Immutable sources.
+├── {{wiki_root}}/     # LLM-generated synthesis pages. LLM owns this entirely.
+│   ├── index.md       # Catalog of all wiki pages.
+│   ├── log.md         # Chronological record of all operations.
+│   └── ...            # Entity / concept / source-summary / analysis pages.
+```
+
+## Ownership
+
+{{raw_authorship_mode}}
+
+- **`{{wiki_root}}/`**: LLM-owned. The LLM creates, updates, and maintains all files here.
+  The human reads and browses but does not edit.
+- **`CLAUDE.md`**: Co-owned. Human and LLM evolve it together as conventions solidify.
+  Ask before restructuring it.
+
+## Session protocol (how the brain gets used, not crammed)
+
+1. **At session start, read `{{wiki_root}}/index.md`** — the map only. Cheap. Do not
+   bulk-load all pages.
+2. **Grep the wiki on demand.** When a question arises naturally, `grep`/read the specific
+   relevant pages rather than refreshing everything into context.
+3. **File durable outputs.** Any decision, design, or discussion worth keeping → write it to
+   `raw/` as a dated immutable artifact, **then ingest it into `{{wiki_root}}/`**
+   (create/update synthesis pages, update `index.md` and `log.md`).
+4. **Never let a decision live only in chat.** Chat is volatile; `raw/` + `{{wiki_root}}/`
+   are durable.
+5. **Freshness check.** If `{{wiki_root}}/log.md`'s last `lint` entry is older than 14 days,
+   offer a freshness sweep before starting new work.
+
+### Page format
+
+```markdown
+---
+title: Page Title
+type: <entity|concept|source-summary|analysis|comparison|overview>
+tags: [tag1, tag2, tag3]
+sources: [raw-filename.md, ...]
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---
+
+# Page Title
+
+Content with [[wikilinks]] to other pages.
+
+## Sources
+- [[raw/filename.md|Display Name]] — what this source contributed.
+```
+
+Page types: **entity** (person/org/product/project), **concept** (idea/framework/pattern),
+**source-summary** (one per raw source), **analysis** (a filed-back answer/investigation),
+**comparison**, **overview** (synthesis across many pages).
+
+Conventions: `[[wikilinks]]` for all internal links; lowercase-hyphenated tags and filenames;
+keep pages focused (split past ~500 words on a distinct subtopic); **no thin stubs** — prefer
+consolidating into a fuller page over scattering tiny ones.
+
+## Operations
+
+- **Ingest** — a source (human-added or AI-authored) lands in `raw/`: read it, create a
+  source-summary page, update affected pages, add new entity/concept pages as needed, update
+  `index.md`, append to `log.md`.
+- **Query** — a question is asked: read `index.md`, read relevant pages, synthesize with
+  citations, offer to file valuable synthesis as a new analysis page.
+- **Lint** — health check: contradictions, stale claims, orphan pages, missing cross-refs,
+  broken wikilinks. Report and offer to fix.
+
+### Index format (`{{wiki_root}}/index.md`)
+
+```markdown
+# Wiki Index
+
+## Overviews
+- [[page-name]] — one-line description
+
+## Entities
+- [[page-name]] — one-line description
+
+## Concepts
+- [[page-name]] — one-line description
+
+## Source Summaries
+- [[page-name]] — one-line description (source: filename.md)
+
+## Analyses
+- [[page-name]] — one-line description
+```
+
+Sorted alphabetically within each category; add categories as needed.
+
+### Log format (`{{wiki_root}}/log.md`)
+
+```markdown
+# Wiki Log
+
+## [YYYY-MM-DD] operation | Title
+Brief description. Pages created/updated listed.
+```
+
+Operations: `ingest`, `query`, `lint`, `maintenance`.
+
+### Behavioral rules
+
+1. Read `index.md` before answering questions about the project.
+2. Update `index.md` and `log.md` after any wiki modification.
+3. Never modify an existing `raw/` file. Supersede with a new dated file instead.
+4. Prefer updating existing wiki pages over creating new ones; no thin stubs.
+5. Flag contradictions explicitly with a `> [!warning]` callout on both pages.
+6. Every factual claim on a wiki page traces back to a `raw/` source via its summary page.
+7. Ask before large restructures (10+ pages touched, or schema changes).
+8. Keep the human in the loop during ingest — discuss key takeaways before writing.
