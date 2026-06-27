@@ -58,7 +58,7 @@ what this project knows.
    (create/update synthesis pages, update `index.md` and `log.md`).
 4. **Never let a decision live only in chat.** Chat is volatile; `raw/` + `{{wiki_root}}/`
    are durable.
-5. **Freshness check.** If `{{wiki_root}}/log.md`'s last `lint` entry is older than 14 days,
+5. **Freshness check.** If `{{wiki_root}}/log.md`'s last `lint` or scaffold entry is older than 14 days,
    offer a freshness sweep before starting new work.
 
 ### Page format

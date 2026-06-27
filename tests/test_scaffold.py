@@ -83,3 +83,14 @@ def test_custom_wiki_root(tmp_path):
                wiki_root="memory", today="2026-06-27", assets_dir=ASSETS)
     assert (tmp_path / "memory/index.md").exists()
     assert "memory" in (tmp_path / "CLAUDE.md").read_text()
+
+def test_double_force_same_day_preserves_original(tmp_path):
+    s = _load()
+    (tmp_path / "CLAUDE.md").write_text("ORIGINAL PRECIOUS")
+    w1 = s.scaffold(tmp_path, name="X", orientation="x", mode="build",
+                    wiki_root="wiki", today="2026-06-27", assets_dir=ASSETS, force=True)
+    w2 = s.scaffold(tmp_path, name="Y", orientation="y", mode="build",
+                    wiki_root="wiki", today="2026-06-27", assets_dir=ASSETS, force=True)
+    assert w1["backup"] != w2["backup"]                      # distinct backups
+    backups = [pathlib.Path(w1["backup"]).read_text(), pathlib.Path(w2["backup"]).read_text()]
+    assert "ORIGINAL PRECIOUS" in backups                    # original survives

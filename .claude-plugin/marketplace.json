@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "wiki-memory",
-      "source": { "source": "url", "url": "https://github.com/tennyson-mccalla/wiki-memory.git" },
+      "source": "./",
       "description": "Scaffold a governing CLAUDE.md + immutable raw/ + LLM-owned wiki/ into any project.",
       "version": "0.1.0",
       "strict": true

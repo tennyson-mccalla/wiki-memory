@@ -1,13 +1,6 @@
 ---
 name: wiki-memory
 description: Scaffold a Karpathy-style institutional memory system into any project. Triggered by "set up institutional memory", "scaffold a wiki", "add a project brain", "wiki-memory", or any request to make an LLM remember decisions across cleared sessions.
-triggers:
-  - set up institutional memory
-  - scaffold a wiki
-  - add a project brain
-  - wiki-memory
-  - project memory
-  - llm wiki
 ---
 
 # wiki-memory skill

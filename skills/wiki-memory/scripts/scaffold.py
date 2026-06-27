@@ -29,6 +29,10 @@ def scaffold(target, *, name, orientation, mode, wiki_root="wiki",
     written = {}
     if claude.exists():               # force path: back up first
         bak = claude.with_name(f"CLAUDE.md.bak-{today}")
+        n = 1
+        while bak.exists():
+            bak = claude.with_name(f"CLAUDE.md.bak-{today}-{n}")
+            n += 1
         shutil.copy2(claude, bak); written["backup"] = str(bak)
     authorship = (assets_dir / f"authorship-{mode}.md").read_text().strip()
     rendered = _render((assets_dir / "CLAUDE.md.template").read_text(), {
