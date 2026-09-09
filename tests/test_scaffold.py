@@ -94,3 +94,21 @@ def test_double_force_same_day_preserves_original(tmp_path):
     assert w1["backup"] != w2["backup"]                      # distinct backups
     backups = [pathlib.Path(w1["backup"]).read_text(), pathlib.Path(w2["backup"]).read_text()]
     assert "ORIGINAL PRECIOUS" in backups                    # original survives
+
+def test_template_carries_decision_records():
+    t = (ASSETS / "CLAUDE.md.template").read_text()
+    for marker in ("decision", "## Decisions", "Options considered", "superseded",
+                   "`decision`"):
+        assert marker in t, marker
+
+def test_index_template_has_decisions_section():
+    idx = (ASSETS / "index.md.template").read_text()
+    assert "## Decisions" in idx
+
+def test_scaffolded_index_and_claude_carry_decisions(tmp_path):
+    s = _load()
+    s.scaffold(tmp_path, name="D", orientation="x", mode="vault",
+               wiki_root="wiki", today="2026-09-09", assets_dir=ASSETS)
+    assert "## Decisions" in (tmp_path / "wiki/index.md").read_text()
+    claude = (tmp_path / "CLAUDE.md").read_text()
+    assert "## Decisions" in claude and "Options considered" in claude

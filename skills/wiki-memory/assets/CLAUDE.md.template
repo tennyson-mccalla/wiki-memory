@@ -35,7 +35,7 @@ what this project knows.
 ├── {{wiki_root}}/     # LLM-generated synthesis pages. LLM owns this entirely.
 │   ├── index.md       # Catalog of all wiki pages.
 │   ├── log.md         # Chronological record of all operations.
-│   └── ...            # Entity / concept / source-summary / analysis pages.
+│   └── ...            # Entity / concept / source-summary / analysis / decision pages.
 ```
 
 ## Ownership
@@ -58,6 +58,9 @@ what this project knows.
    (create/update synthesis pages, update `index.md` and `log.md`).
 4. **Never let a decision live only in chat.** Chat is volatile; `raw/` + `{{wiki_root}}/`
    are durable.
+   **Decision time:** whenever the LLM offers two or more options and the human picks one,
+   or the human states a choice unprompted, write a `decision` page before moving on.
+   "Do nothing" and "defer" are decisions too. See *Decision records* below.
 5. **Freshness check.** If `{{wiki_root}}/log.md`'s last `lint` or scaffold entry is older than 14 days,
    offer a freshness sweep before starting new work.
 
@@ -66,7 +69,7 @@ what this project knows.
 ```markdown
 ---
 title: Page Title
-type: <entity|concept|source-summary|analysis|comparison|overview>
+type: <entity|concept|source-summary|analysis|comparison|overview|decision>
 tags: [tag1, tag2, tag3]
 sources: [raw-filename.md, ...]
 created: YYYY-MM-DD
@@ -83,11 +86,44 @@ Content with [[wikilinks]] to other pages.
 
 Page types: **entity** (person/org/product/project), **concept** (idea/framework/pattern),
 **source-summary** (one per raw source), **analysis** (a filed-back answer/investigation),
-**comparison**, **overview** (synthesis across many pages).
+**comparison**, **overview** (synthesis across many pages), **decision** (a choice made
+between options, with the reasoning; see *Decision records*).
 
 Conventions: `[[wikilinks]]` for all internal links; lowercase-hyphenated tags and filenames;
 keep pages focused (split past ~500 words on a distinct subtopic); **no thin stubs** — prefer
 consolidating into a fuller page over scattering tiny ones.
+
+### Decision records
+
+One page per decision. Filename: `YYYY-MM-DD-<slug>.md`, `type: decision`. Body:
+
+```markdown
+# Decision Title
+
+**Status:** active | superseded by [[YYYY-MM-DD-<slug>]]
+
+## Context
+What forced the choice. One short paragraph.
+
+## Options considered
+- **Option A** — one line.
+- **Option B** — one line.
+
+## Decision
+The option chosen. One sentence.
+
+## Why
+The reasoning, and what was traded away.
+
+## Sources
+- [[raw/filename.md|Display Name]] — when a raw/ artifact exists; otherwise "session discussion, YYYY-MM-DD".
+```
+
+Rules: the body of a decision page is never edited after the day it is written. To change a
+decision, write a new page, then change only the old page's `Status` line to
+`superseded by [[new-page]]`. Where the LLM may
+author `raw/`, file the raw/ artifact first, then the decision page. Where `raw/` is
+human-only, the decision page is the record.
 
 ## Operations
 
@@ -96,8 +132,10 @@ consolidating into a fuller page over scattering tiny ones.
   `index.md`, append to `log.md`.
 - **Query** — a question is asked: read `index.md`, read relevant pages, synthesize with
   citations, offer to file valuable synthesis as a new analysis page.
+- **Decide** — a choice is made between options: write a decision page, add it to
+  `## Decisions` in `index.md` (newest first), append a `decision` entry to `log.md`.
 - **Lint** — health check: contradictions, stale claims, orphan pages, missing cross-refs,
-  broken wikilinks. Report and offer to fix.
+  broken wikilinks, active decisions that later pages contradict. Report and offer to fix.
 
 ### Index format (`{{wiki_root}}/index.md`)
 
@@ -118,9 +156,13 @@ consolidating into a fuller page over scattering tiny ones.
 
 ## Analyses
 - [[page-name]] — one-line description
+
+## Decisions
+- [[YYYY-MM-DD-slug]] — chose X over Y; the one-line why
 ```
 
-Sorted alphabetically within each category; add categories as needed.
+Sorted alphabetically within each category, except `## Decisions`, which is newest first and
+states the choice made (not a description of the page). Add categories as needed.
 
 ### Log format (`{{wiki_root}}/log.md`)
 
@@ -131,7 +173,7 @@ Sorted alphabetically within each category; add categories as needed.
 Brief description. Pages created/updated listed.
 ```
 
-Operations: `ingest`, `query`, `lint`, `maintenance`.
+Operations: `ingest`, `query`, `decision`, `lint`, `maintenance`.
 
 ### Behavioral rules
 

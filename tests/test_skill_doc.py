@@ -13,3 +13,7 @@ def test_skill_references_scaffold_and_questions():
         assert slot in t
     assert "build" in t.lower() and "vault" in t.lower()
     assert "auto-memory" in t.lower()           # teaches the boundary
+
+def test_skill_mentions_decision_records():
+    t = SKILL.read_text().lower()
+    assert "decision" in t and "options considered" in t

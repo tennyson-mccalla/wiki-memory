@@ -85,7 +85,9 @@ The operating model is now live in the generated `CLAUDE.md`. From the first ses
 1. Read `<wiki_root>/index.md` at session start (the map; never bulk-load).
 2. Grep specific wiki pages on demand as questions arise.
 3. File durable outputs to `raw/` then ingest into `<wiki_root>/`.
-4. Never let decisions live only in chat.
+4. Never let decisions live only in chat. At decision time (two or more options offered,
+   one chosen), write a `decision` page: context, options considered, decision, why. Add it
+   under `## Decisions` in `index.md` and log a `decision` entry.
 5. Check `<wiki_root>/log.md`'s last lint date — if older than 14 days, offer a freshness sweep.
 
 Companion skills `handoff` and `pre-clear-sweep` (if installed) smooth the session-boundary
